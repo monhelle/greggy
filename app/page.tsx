@@ -15,6 +15,131 @@ const STORAGE_KEY = "ai-story-step-journey-v1";
 const allStepIds = storyModules.flatMap((module) => module.steps.map((step) => step.id));
 const stepOrder = new Map(allStepIds.map((stepId, index) => [stepId, index]));
 
+const moduleReasoning: Record<string, string> = {
+  "module-0":
+    "I artikkelen kommer dette først fordi valget av lokal vs cloud og en enkel filstruktur styrer alt du gjør videre.",
+  "module-1":
+    "I artikkelen er kvaliteten på briefen den viktigste driveren for god output. Dette steget reduserer misforståelser tidlig.",
+  "module-2":
+    "I artikkelen beskrives minne som en enkel mappe med tekstfiler. Dette steget bygger stabil kontekst på tvers av sesjoner.",
+  "module-3":
+    "I artikkelen blir skills brukt for å gjøre gjentakende arbeid konsistent. Dette steget flytter kunnskap fra chat til oppskrift.",
+  "module-4":
+    "I artikkelen er evals metoden for å måle forbedring. Dette steget gjør kvalitet målbar med pass/fail og ekte caser.",
+  "module-5":
+    "I artikkelen er taste og agency det menneskelige fortrinnet. Dette steget gjør standardene dine tydelige for både deg og agenten.",
+  "module-6":
+    "I artikkelen brukes flere agenter parallelt for fart. Dette steget gjør parallellkjøring trygg med tydelige roller og grenser.",
+  "module-7":
+    "I artikkelen er automasjon siste nivå. Dette steget kobler verktøy gradvis og med lav risiko før full autonomi.",
+  "module-8":
+    "I artikkelen finnes en snarvei med en stegvis master-prompt. Dette steget holder fremdriften strukturert når du vil komme raskt i gang.",
+  "module-9":
+    "I artikkelen avsluttes det med drift og vedlikehold. Dette steget sikrer at systemet holder seg nyttig over tid.",
+};
+
+const moduleFileHints: Record<string, string> = {
+  "module-0": "briefs/setup-start.md",
+  "module-1": "briefs/<oppgave-navn>.md",
+  "module-2": "brain/AGENTS.md",
+  "module-3": "skills/<skill-navn>/SKILL.md",
+  "module-4": "evals/<skill-navn>/",
+  "module-5": "taste.md",
+  "module-6": "briefs/today/",
+  "module-7": "briefs/routines.md",
+  "module-8": "briefs/master-prompt.md",
+  "module-9": "logs/weekly-review.md",
+};
+
+const stepCommandHints: Record<string, string> = {
+  "m0-s1": "mkdir -p briefs && touch briefs/setup-start.md",
+  "m0-s4": "mkdir -p brain skills evals briefs logs",
+  "m0-s5": "echo \"- Vi holder systemet enkelt og itererer i små steg.\" >> brain/AGENTS.md",
+  "m2-s1": "mkdir -p brain && touch brain/AGENTS.md",
+  "m2-s2": "touch brain/me.md",
+  "m2-s3": "touch brain/voice.md",
+  "m2-s4": "touch brain/facts.md",
+  "m2-s8": "touch brain/handoff.md",
+  "m3-s3": "mkdir -p skills/weekly-update && touch skills/weekly-update/SKILL.md",
+  "m4-s2": "mkdir -p evals/weekly-update/cases",
+  "m4-s4": "touch evals/weekly-update/grader.md",
+  "m6-s2":
+    "git worktree add ../greggy-task-1 -b task-1\ngit worktree add ../greggy-task-2 -b task-2\ngit worktree add ../greggy-task-3 -b task-3",
+  "m6-s6": "mkdir -p briefs/today",
+  "m7-s3": "mkdir -p skills/morning-brief && touch skills/morning-brief/SKILL.md",
+  "m8-s1": "touch briefs/master-prompt.md",
+  "m9-s3": "mkdir -p logs && touch logs/weekly-review.md",
+};
+
+function getModulePrompt(moduleId: string, title: string, details: string) {
+  switch (moduleId) {
+    case "module-0":
+      return `Hjelp meg å fullføre steget "${title}".\nBruk dette som ramme: ${details}\nGi meg 3 korte punkter jeg kan lime rett inn i filen min.`;
+    case "module-1":
+      return `Skriv en brief for oppgaven "${title}" med feltene:\nGoal, Context, Done looks like, Avoid, Check your work.\nHold den til maks 12 linjer.`;
+    case "module-2":
+      return `Intervju meg for å oppdatere minnet mitt for steget "${title}".\nStill ett spørsmål om gangen og vent på svar.`;
+    case "module-3":
+      return `Lag et utkast til SKILL.md for "${title}".\nInkluder: when to use, steg i rekkefølge, og checks før levering.`;
+    case "module-4":
+      return `Lag en eval-runde for steget "${title}".\nGi meg: testcase-format, pass/fail-kriterier og hvordan jeg logger resultatet.`;
+    case "module-5":
+      return `Bruk steget "${title}" til å forbedre taste.md.\nGi meg 5 konkrete vurderingsregler med korte eksempler.`;
+    case "module-6":
+      return `Hjelp meg å kjøre steget "${title}" i parallell.\nLag en mini-plan med roller, leveransekrav og review-rytme.`;
+    case "module-7":
+      return `Gjør steget "${title}" operativt.\nGi meg en sikker versjon først (read-only/draft), deretter en automatisert versjon.`;
+    case "module-8":
+      return `Skriv master-prompten for "${title}".\nKrav: ett steg av gangen, vent på bekreftelse, logg valg underveis.`;
+    case "module-9":
+      return `Lag en vedlikeholdsrutine for "${title}".\nGi meg ukentlig sjekkliste med hva som skal oppdateres og hva som skal slettes.`;
+    default:
+      return `Hjelp meg å fullføre steget "${title}" på en praktisk måte.\n${details}`;
+  }
+}
+
+function getStepWhy(moduleId: string, checkpoint: string, customWhy?: string) {
+  if (customWhy) {
+    return customWhy;
+  }
+
+  const moduleWhy = moduleReasoning[moduleId] ?? "Dette steget gir tydeligere retning i systemet ditt.";
+  return `${moduleWhy} Målet her er å kunne si: ${checkpoint}`;
+}
+
+function getStepExample(
+  stepId: string,
+  moduleId: string,
+  title: string,
+  details: string,
+  checkpoint: string,
+  customExample?: string,
+) {
+  const fileHint = moduleFileHints[moduleId] ?? "notes/next-step.md";
+  const commandHint = stepCommandHints[stepId];
+  const promptHint = getModulePrompt(moduleId, title, details);
+
+  const generatedExample = [
+    "Hands-on oppskrift:",
+    `1) Jobb i denne filen/mappen: ${fileHint}`,
+    commandHint ? `2) Kjør kommando:\n$ ${commandHint}` : "2) Ingen terminalkommando trengs. Gjør steget direkte i teksten.",
+    `3) Lim inn denne prompten:\n${promptHint}`,
+    `4) Marker steget fullført når dette er sant: ${checkpoint}`,
+  ].join("\n");
+
+  if (!customExample) {
+    return generatedExample;
+  }
+
+  return [
+    "Stegets eksempel:",
+    customExample,
+    "",
+    "Ekstra hands-on forslag:",
+    generatedExample,
+  ].join("\n");
+}
+
 export default function Home() {
   const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
   const [selectedModuleId, setSelectedModuleId] = useState<string>(storyModules[0]?.id ?? "");
@@ -309,6 +434,15 @@ export default function Home() {
                 const checked = completedStepSet.has(step.id);
                 const unlocked = isStepUnlocked(activeModuleIndex, stepIndex);
                 const isLast = stepIndex === selectedModule.steps.length - 1;
+                const whyText = getStepWhy(selectedModule.id, step.checkpoint, step.why);
+                const exampleText = getStepExample(
+                  step.id,
+                  selectedModule.id,
+                  step.title,
+                  step.details,
+                  step.checkpoint,
+                  step.example,
+                );
 
                 return (
                   <div key={step.id} className="relative pl-11">
@@ -352,24 +486,20 @@ export default function Home() {
                             </Badge>
                           </div>
                           <p className="mt-2 text-sm text-muted-foreground">{step.details}</p>
-                          {step.why ? (
-                            <div className="mt-3 rounded-lg border border-dashed p-3">
-                              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                Hvorfor dette steget?
-                              </p>
-                              <p className="mt-1 text-sm">{step.why}</p>
-                            </div>
-                          ) : null}
-                          {step.example ? (
-                            <div className="mt-3 rounded-lg border bg-muted/35 p-3">
-                              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                Eksempel
-                              </p>
-                              <pre className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-foreground">
-                                {step.example}
-                              </pre>
-                            </div>
-                          ) : null}
+                          <div className="mt-3 rounded-lg border border-dashed p-3">
+                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                              Hvorfor dette steget?
+                            </p>
+                            <p className="mt-1 text-sm">{whyText}</p>
+                          </div>
+                          <div className="mt-3 rounded-lg border bg-muted/35 p-3">
+                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                              Hands-on eksempel
+                            </p>
+                            <pre className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-foreground">
+                              {exampleText}
+                            </pre>
+                          </div>
                           <Separator className="my-3" />
                           <p className="text-xs">
                             <span className="font-medium">Check-mark kriterium:</span> {step.checkpoint}
