@@ -3,12 +3,15 @@ export type MicroStep = {
   title: string;
   details: string;
   checkpoint: string;
+  why?: string;
+  example?: string;
 };
 
 export type StoryModule = {
   id: string;
   title: string;
   summary: string;
+  moduleGuide: string;
   sourceAnchor: string;
   steps: MicroStep[];
 };
@@ -19,6 +22,8 @@ export const storyModules: StoryModule[] = [
     title: "Start: Velg hvor agentene dine skal leve",
     summary:
       "Historien starter med én avgjørelse: lokal agent på egen maskin eller cloud-agent som kjører hele tiden.",
+    moduleGuide:
+      "Mål i denne delen: velg driftsmodell først, dokumenter valget, og opprett grunnmappene som resten av systemet bygger på.",
     sourceAnchor: "First, pick where your agents live",
     steps: [
       {
@@ -34,6 +39,9 @@ export const storyModules: StoryModule[] = [
         details:
           "Velg mellom lokal agent (kjører på din PC) og cloud-agent (kjører når laptop er lukket).",
         checkpoint: "Valget er markert som 'lokal' eller 'cloud'.",
+        why: "Ja, du bør velge dette tidlig. Valget påvirker hvordan du jobber daglig, hvordan du lagrer minne, og hvor lett det er å automatisere senere.",
+        example:
+          "Tommelfingerregel:\n- Velg cloud hvis du vil ha noe som jobber mens maskinen er lukket.\n- Velg lokal hvis du vil ha maks kontroll i egne filer/Git.\n- Er du usikker: start cloud, men behold alle filer lokalt også.",
       },
       {
         id: "m0-s3",
@@ -41,6 +49,9 @@ export const storyModules: StoryModule[] = [
         details:
           "Skriv 3 punkter om hvorfor modellen passer deg akkurat nå.",
         checkpoint: "3 begrunnelser er lagret.",
+        why: "Når du dokumenterer valget, blir det lettere å vite om du skal bytte senere. Du sammenligner fremtidige resultater mot disse tre grunnene.",
+        example:
+          "Eksempel på 3 punkter:\n1) Jeg trenger at agenten kan jobbe når laptop er lukket.\n2) Jeg vil bruke minst mulig tid på lokal setup i starten.\n3) Jeg trenger enkel deling av arbeid med teamet.",
       },
       {
         id: "m0-s4",
@@ -48,6 +59,9 @@ export const storyModules: StoryModule[] = [
         details:
           "Opprett mapper for memory, skills, evals og briefs før du gjør noe annet.",
         checkpoint: "Mappene finnes i prosjektet ditt.",
+        why: "Dette er grunnlaget for all læring. Uten faste mapper blir kunnskap liggende i chat-historikk i stedet for i filer du kan gjenbruke.",
+        example:
+          "Forslag til oppsett:\nbrain/\n  AGENTS.md\n  me.md\n  voice.md\n  facts.md\nskills/\nevals/\nbriefs/\nlogs/\n\nStart enkelt. Du kan legge til flere mapper senere.",
       },
       {
         id: "m0-s5",
@@ -84,6 +98,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 1: Brief agenten som en nyansatt",
     summary:
       "Kjernen i historien: bedre output kommer av bedre brief, ikke nødvendigvis bedre modell.",
+    moduleGuide:
+      "Mål i denne delen: lage en fast brief-mal som gjør at agenten forstår mål, kontekst og kvalitetskrav hver gang.",
     sourceAnchor: "1. Brief it like a new hire",
     steps: [
       {
@@ -149,6 +165,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 2: Gi agenten et minne-system",
     summary:
       "Historien viser at minne er en enkel mappe med tekstfiler som oppdateres kontinuerlig.",
+    moduleGuide:
+      "Mål i denne delen: bygge en liten minnebase i tekstfiler så du slipper å forklare samme ting på nytt i hver sesjon.",
     sourceAnchor: "2. Give it a memory",
     steps: [
       {
@@ -214,6 +232,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 3: Skriv dine egne skills",
     summary:
       "Fra historien: en skill er en kort, tydelig oppskrift for ett konkret jobbmønster.",
+    moduleGuide:
+      "Mål i denne delen: gjøre gjentakende oppgaver om til små, stabile oppskrifter (skills) som agenten kan kjøre likt hver gang.",
     sourceAnchor: "3. Write your own skills",
     steps: [
       {
@@ -279,6 +299,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 4: Test systemet med evals",
     summary:
       "Historien gjør evals praktisk: bygg tester med ekte caser og målbare pass/fail-regler.",
+    moduleGuide:
+      "Mål i denne delen: måle kvalitet over tid med ekte caser, slik at forbedringer styres av data og ikke magefølelse.",
     sourceAnchor: "4. Test it with evals",
     steps: [
       {
@@ -344,6 +366,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 5: Bygg smak (taste) og handlekraft (agency)",
     summary:
       "Historien peker på to menneskelige fortrinn: tydelig smak og evnen til å drive arbeid fremover.",
+    moduleGuide:
+      "Mål i denne delen: gjøre kvalitetspreferansene dine konkrete, så både du og agenten vurderer arbeid etter samme standard.",
     sourceAnchor: "5. Work on your taste and your agency",
     steps: [
       {
@@ -409,6 +433,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 6: Kjør flere agenter parallelt",
     summary:
       "Neste nivå i historien: flere agenter i parallelle løp med manager- og reviewerflyt.",
+    moduleGuide:
+      "Mål i denne delen: organisere flere samtidige agentløp uten kaos, med tydelige roller, arbeidsflater og review-rytme.",
     sourceAnchor: "6. Run more than one agent",
     steps: [
       {
@@ -474,6 +500,8 @@ export const storyModules: StoryModule[] = [
     title: "Del 7: Koble verktøy og sett rutiner på schedule",
     summary:
       "Siste hoveddel i historien: gjør agentene autonome med trygge verktøykoblinger og tidsstyrte rutiner.",
+    moduleGuide:
+      "Mål i denne delen: automatisere trygt ved å koble verktøy gradvis, starte med lav risiko, og bruke godkjenningsmodus før full autopilot.",
     sourceAnchor: "7. Connect your tools and put it on a schedule",
     steps: [
       {
@@ -539,6 +567,8 @@ export const storyModules: StoryModule[] = [
     title: "Snarvei: Be agenten bygge hele systemet med deg",
     summary:
       "Historien har en kortversjon: bruk en stegvis meta-prompt som etablerer systemet sammen med deg.",
+    moduleGuide:
+      "Mål i denne delen: bruke én styrende prompt som setter opp hele systemet stegvis, med bevisste valg og tydelig logg.",
     sourceAnchor: "The shortcut: have your agent set this up",
     steps: [
       {
@@ -604,6 +634,8 @@ export const storyModules: StoryModule[] = [
     title: "Før du går: Drift, vedlikehold og neste nivå",
     summary:
       "Avslutningen i historien: systemet vinner over tid når filer holdes levende, tydelige og portable.",
+    moduleGuide:
+      "Mål i denne delen: etablere vedlikeholdsrutiner slik at systemet holder seg nyttig når verktøy, modeller og prioriteringer endres.",
     sourceAnchor: "Before you go",
     steps: [
       {

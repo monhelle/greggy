@@ -297,6 +297,10 @@ export default function Home() {
               </div>
               <CardTitle>{selectedModule.title}</CardTitle>
               <CardDescription>{selectedModule.summary}</CardDescription>
+              <div className="rounded-xl border bg-background/80 p-3 text-sm text-muted-foreground">
+                <p className="font-medium text-foreground">Hva denne delen betyr i praksis</p>
+                <p className="mt-1">{selectedModule.moduleGuide}</p>
+              </div>
               <p className="text-xs text-muted-foreground">Historiedel: {selectedModule.sourceAnchor}</p>
               <Progress value={selectedModulePercent} aria-label="Modulprogresjon" />
             </CardHeader>
@@ -348,6 +352,24 @@ export default function Home() {
                             </Badge>
                           </div>
                           <p className="mt-2 text-sm text-muted-foreground">{step.details}</p>
+                          {step.why ? (
+                            <div className="mt-3 rounded-lg border border-dashed p-3">
+                              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                Hvorfor dette steget?
+                              </p>
+                              <p className="mt-1 text-sm">{step.why}</p>
+                            </div>
+                          ) : null}
+                          {step.example ? (
+                            <div className="mt-3 rounded-lg border bg-muted/35 p-3">
+                              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                Eksempel
+                              </p>
+                              <pre className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-foreground">
+                                {step.example}
+                              </pre>
+                            </div>
+                          ) : null}
                           <Separator className="my-3" />
                           <p className="text-xs">
                             <span className="font-medium">Check-mark kriterium:</span> {step.checkpoint}
