@@ -102,6 +102,10 @@ export default function Home() {
   const completedSteps = completedStepIds.length;
   const progressPercent = Math.round((completedSteps / totalSteps) * 100);
   const completedModules = moduleProgress.filter((module) => module.isComplete).length;
+  const selectedModuleProgress = moduleProgress[activeModuleIndex];
+  const selectedModulePercent = Math.round(
+    (selectedModuleProgress.completedCount / selectedModuleProgress.totalCount) * 100,
+  );
 
   const isStepUnlocked = (moduleIndex: number, stepIndex: number) => {
     if (!isModuleUnlocked(moduleIndex)) {
@@ -178,134 +182,186 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
-      <Card className="border-2">
-        <CardHeader className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle className="text-2xl md:text-3xl">
-                AI Agent Story - Modulbasert steg for steg
-              </CardTitle>
-              <CardDescription className="mt-2 max-w-3xl text-sm md:text-base">
-                Basert på historien fra Greg Isenberg sin artikkel. Du må fullføre hvert mikro-steg i rekkefølge før
-                neste åpnes.
-              </CardDescription>
+    <main className="min-h-screen bg-gradient-to-b from-background via-background to-muted/40">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8">
+        <Card className="overflow-hidden border-2">
+          <CardHeader className="space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Story Journey</p>
+                <CardTitle className="mt-1 text-2xl md:text-3xl">AI Agent Story - Modulbasert steg for steg</CardTitle>
+                <CardDescription className="mt-2 max-w-3xl text-sm md:text-base">
+                  Basert på historien fra Greg Isenberg sin artikkel. Du må fullføre hvert mikro-steg i rekkefølge før
+                  neste scene åpnes.
+                </CardDescription>
+              </div>
+              <Button variant="outline" onClick={resetProgress}>
+                Nullstill progresjon
+              </Button>
             </div>
-            <Button variant="outline" onClick={resetProgress}>
-              Nullstill progresjon
-            </Button>
-          </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="secondary">
-              {completedSteps}/{totalSteps} mikro-steg ferdig
-            </Badge>
-            <Badge variant="secondary">
-              {completedModules}/{storyModules.length} moduler ferdig
-            </Badge>
-            <Badge>{progressPercent}% progresjon</Badge>
-          </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border bg-card/70 p-3">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Mikro-steg</p>
+                <p className="mt-1 text-xl font-semibold">
+                  {completedSteps}/{totalSteps}
+                </p>
+              </div>
+              <div className="rounded-xl border bg-card/70 p-3">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Moduler ferdig</p>
+                <p className="mt-1 text-xl font-semibold">
+                  {completedModules}/{storyModules.length}
+                </p>
+              </div>
+              <div className="rounded-xl border bg-card/70 p-3">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Total progresjon</p>
+                <p className="mt-1 text-xl font-semibold">{progressPercent}%</p>
+              </div>
+              <div className="rounded-xl border bg-card/70 p-3">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Aktiv modul</p>
+                <p className="mt-1 text-sm font-semibold">{selectedModule.title}</p>
+              </div>
+            </div>
 
-          <Progress value={progressPercent} aria-label="Total progresjon" />
+            <Progress value={progressPercent} aria-label="Total progresjon" />
 
-          {nextStep ? (
-            <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Neste steg:</span> {nextStep.moduleTitle} -{" "}
-              {nextStep.step.title}
-            </p>
-          ) : (
-            <p className="text-sm font-medium text-foreground">
-              Du har fullført hele reisen! Bra jobbet.
-            </p>
-          )}
-        </CardHeader>
-      </Card>
-
-      <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle>Moduler</CardTitle>
-            <CardDescription>Velg modul. Låste moduler åpnes når forrige modul er ferdig.</CardDescription>
+            {nextStep ? (
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">Neste steg:</span> {nextStep.moduleTitle} -{" "}
+                {nextStep.step.title}
+              </p>
+            ) : (
+              <p className="text-sm font-medium text-foreground">Du har fullført hele reisen! Bra jobbet.</p>
+            )}
           </CardHeader>
-          <CardContent className="space-y-2">
-            {storyModules.map((module, moduleIndex) => {
-              const progress = moduleProgress[moduleIndex];
-              const unlocked = isModuleUnlocked(moduleIndex);
-              const selected = module.id === selectedModule.id;
-
-              return (
-                <button
-                  key={module.id}
-                  type="button"
-                  disabled={!unlocked}
-                  onClick={() => setSelectedModuleId(module.id)}
-                  className={cn(
-                    "w-full rounded-lg border p-3 text-left transition",
-                    selected && "border-primary bg-accent",
-                    !selected && unlocked && "hover:bg-accent/60",
-                    !unlocked && "cursor-not-allowed opacity-50",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-medium">{module.title}</p>
-                    <Badge variant={progress.isComplete ? "default" : "secondary"}>
-                      {progress.completedCount}/{progress.totalCount}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {unlocked ? "Tilgjengelig" : "Låst til forrige modul er fullført"}
-                  </p>
-                </button>
-              );
-            })}
-          </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{selectedModule.title}</CardTitle>
-            <CardDescription>{selectedModule.summary}</CardDescription>
-            <p className="text-xs text-muted-foreground">Historiedel: {selectedModule.sourceAnchor}</p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {selectedModule.steps.map((step, stepIndex) => {
-              const checked = completedStepSet.has(step.id);
-              const unlocked = isStepUnlocked(activeModuleIndex, stepIndex);
+        <section className="grid gap-6 lg:grid-cols-[360px_1fr]">
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle>Historielinje: Moduler</CardTitle>
+              <CardDescription>Hver modul låses opp når forrige modul er fullført.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {storyModules.map((module, moduleIndex) => {
+                const progress = moduleProgress[moduleIndex];
+                const unlocked = isModuleUnlocked(moduleIndex);
+                const selected = module.id === selectedModule.id;
+                const isLast = moduleIndex === storyModules.length - 1;
 
-              return (
-                <div key={step.id} className="rounded-xl border p-4">
-                  <div className="flex items-start gap-3">
-                    <Checkbox
-                      id={step.id}
-                      checked={checked}
+                return (
+                  <div key={module.id} className="relative pl-10">
+                    {!isLast && <div className="absolute left-[18px] top-8 h-[calc(100%+10px)] w-px bg-border" />}
+                    <span
+                      className={cn(
+                        "absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold",
+                        progress.isComplete && "border-primary bg-primary text-primary-foreground",
+                        !progress.isComplete && unlocked && "border-primary/60 bg-accent",
+                        !unlocked && "border-muted-foreground/30 text-muted-foreground",
+                      )}
+                    >
+                      {moduleIndex + 1}
+                    </span>
+                    <button
+                      type="button"
                       disabled={!unlocked}
-                      onCheckedChange={(value) =>
-                        toggleStep(step.id, value === true, activeModuleIndex, stepIndex)
-                      }
-                      aria-label={`Marker ${step.title} som fullført`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label htmlFor={step.id} className="cursor-pointer text-sm font-semibold">
-                          {stepIndex + 1}. {step.title}
-                        </label>
-                        <Badge variant={checked ? "default" : unlocked ? "secondary" : "outline"}>
-                          {checked ? "Fullført" : unlocked ? "Klar" : "Låst"}
+                      onClick={() => setSelectedModuleId(module.id)}
+                      className={cn(
+                        "w-full rounded-xl border p-3 text-left transition",
+                        selected && "border-primary bg-accent shadow-sm",
+                        !selected && unlocked && "hover:bg-accent/60",
+                        !unlocked && "cursor-not-allowed opacity-55",
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-medium leading-snug">{module.title}</p>
+                        <Badge variant={progress.isComplete ? "default" : "secondary"}>
+                          {progress.completedCount}/{progress.totalCount}
                         </Badge>
                       </div>
-                      <p className="mt-2 text-sm text-muted-foreground">{step.details}</p>
-                      <Separator className="my-3" />
-                      <p className="text-xs">
-                        <span className="font-medium">Check-mark kriterium:</span> {step.checkpoint}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {unlocked ? "Åpen scene" : "Låst til forrige modul er fullført"}
                       </p>
+                    </button>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          <Card className="overflow-hidden">
+            <CardHeader className="space-y-3 border-b bg-muted/30">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="secondary">Kapittel {activeModuleIndex + 1}</Badge>
+                <Badge>{selectedModulePercent}% i denne modulen</Badge>
+              </div>
+              <CardTitle>{selectedModule.title}</CardTitle>
+              <CardDescription>{selectedModule.summary}</CardDescription>
+              <p className="text-xs text-muted-foreground">Historiedel: {selectedModule.sourceAnchor}</p>
+              <Progress value={selectedModulePercent} aria-label="Modulprogresjon" />
+            </CardHeader>
+            <CardContent className="space-y-5 pt-6">
+              {selectedModule.steps.map((step, stepIndex) => {
+                const checked = completedStepSet.has(step.id);
+                const unlocked = isStepUnlocked(activeModuleIndex, stepIndex);
+                const isLast = stepIndex === selectedModule.steps.length - 1;
+
+                return (
+                  <div key={step.id} className="relative pl-11">
+                    {!isLast && <div className="absolute left-[18px] top-8 h-[calc(100%+20px)] w-px bg-border" />}
+                    <span
+                      className={cn(
+                        "absolute left-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold",
+                        checked && "border-primary bg-primary text-primary-foreground",
+                        !checked && unlocked && "border-primary/50 bg-accent",
+                        !unlocked && "border-muted-foreground/30 text-muted-foreground",
+                      )}
+                    >
+                      {stepIndex + 1}
+                    </span>
+
+                    <div
+                      className={cn(
+                        "rounded-2xl border bg-card p-4 shadow-sm transition",
+                        checked && "border-primary/45 bg-primary/5",
+                        unlocked && !checked && "border-primary/30",
+                        !unlocked && "opacity-70",
+                      )}
+                    >
+                      <div className="flex items-start gap-3">
+                        <Checkbox
+                          id={step.id}
+                          checked={checked}
+                          disabled={!unlocked}
+                          onCheckedChange={(value) =>
+                            toggleStep(step.id, value === true, activeModuleIndex, stepIndex)
+                          }
+                          aria-label={`Marker ${step.title} som fullført`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label htmlFor={step.id} className="cursor-pointer text-sm font-semibold">
+                              {step.title}
+                            </label>
+                            <Badge variant={checked ? "default" : unlocked ? "secondary" : "outline"}>
+                              {checked ? "Fullført" : unlocked ? "Klar" : "Låst"}
+                            </Badge>
+                          </div>
+                          <p className="mt-2 text-sm text-muted-foreground">{step.details}</p>
+                          <Separator className="my-3" />
+                          <p className="text-xs">
+                            <span className="font-medium">Check-mark kriterium:</span> {step.checkpoint}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      </section>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </section>
+      </div>
     </main>
   );
 }
